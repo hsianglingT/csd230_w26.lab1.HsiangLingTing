@@ -9,9 +9,11 @@ import csd230.lab1.entities.CartEntity;
 import csd230.lab1.entities.ProductEntity;
 import csd230.lab1.repositories.CartEntityRepository;
 import csd230.lab1.repositories.ProductEntityRepository;
+import csd230.lab1.repositories.UserEntityRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -20,12 +22,18 @@ import java.util.List;
 public class Application  implements CommandLineRunner {
     private final ProductEntityRepository productRepository;
     private final CartEntityRepository cartRepository;
+    private final UserEntityRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public Application(ProductEntityRepository productRepository,
-                       CartEntityRepository cartRepository
+                       CartEntityRepository cartRepository,
+                       UserEntityRepository userRepository,
+                       PasswordEncoder passwordEncoder
     ) {
         this.productRepository = productRepository;
         this.cartRepository = cartRepository;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public static void main(String[] args) {
@@ -183,23 +191,23 @@ public class Application  implements CommandLineRunner {
 //        System.out.println("Carts deleted successfully.");
 
 
-        // delete some products
-//        productRepository.delete(book);
-//        productRepository.delete(ticket);
-//        productRepository.delete(discMag);
-//        productRepository.delete(magazine);
-//        productRepository.delete(audiobook);
-//        productRepository.delete(ebook);
-//        System.out.println("----Print product details after deletion---");
-//        allProducts = productRepository.findAll();
-//        if (allProducts.isEmpty()) {
-//            System.out.println("All products deleted successfully.");
-//        } else {
-//            for(ProductEntity p : allProducts) {
-//                System.out.println(p.toString());
-//            }
-//        }
-//        System.out.println("--------------------");
+        // ------------------------------------
+        // CREATE USERS (Lecture 2.6)
+        // ------------------------------------
+
+
+        // Admin User (Can Add/Edit/Delete)
+        UserEntity admin = new UserEntity("admin", passwordEncoder.encode("admin"), "ADMIN");
+        userRepository.save(admin);
+
+
+        // Regular User (Can only View/Buy)
+        UserEntity user = new UserEntity("user", passwordEncoder.encode("user"), "USER");
+        userRepository.save(user);
+
+
+        System.out.println("Default users created: admin/admin and user/user");
+
     }
 
 }
