@@ -13,8 +13,11 @@ import csd230.lab1.repositories.UserEntityRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.List;
 
@@ -35,6 +38,7 @@ public class Application  implements CommandLineRunner {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
+
 
     public static void main(String[] args) {
         SpringApplication.run(Application.class, args);
@@ -208,6 +212,17 @@ public class Application  implements CommandLineRunner {
 
         System.out.println("Default users created: admin/admin and user/user");
 
+    }
+
+    @Bean
+    public WebMvcConfigurer corsConfigurer() {
+        return new WebMvcConfigurer() {
+            @Override
+            public void addCorsMappings(CorsRegistry registry) {
+                // Allow access to all /api endpoints from any origin
+                registry.addMapping("/api/**").allowedOrigins("*");
+            }
+        };
     }
 
 }

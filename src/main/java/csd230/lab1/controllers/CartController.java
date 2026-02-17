@@ -58,11 +58,23 @@ public class CartController {
     }
 
     // 2. Add a specific book to the cart
+//    @GetMapping("/add/{bookId}")
+//    public String addToCart(@PathVariable Long bookId, Principal principal) {
+//        CartEntity cart = getCartForCurrentUser(principal);
+//        BookEntity book = bookRepository.findById(bookId).orElse(null);
+//        if (book != null) {
+//            cart.addProduct(book);
+//            cartRepository.save(cart);
+//        }
+//        return "redirect:/books";
+//    }
     @GetMapping("/add/{bookId}")
-    public String addToCart(@PathVariable Long bookId, Principal principal) {
-        CartEntity cart = getCartForCurrentUser(principal);
+    public String addToCart(@PathVariable Long bookId) {
+        // Find the first available cart
+        CartEntity cart = cartRepository.findAll().stream().findFirst().orElse(null);
         BookEntity book = bookRepository.findById(bookId).orElse(null);
-        if (book != null) {
+
+        if (cart != null && book != null) {
             cart.addProduct(book);
             cartRepository.save(cart);
         }
